@@ -36,4 +36,82 @@ RSpec.describe "Lesson model" do
       end
     end
   end
+
+  describe "Lesson#next_lesson" do
+    let(:course)  { Course.create!(title: "Course") }
+    let(:section) { course.sections.create!(title: "Section", position: 0) }
+
+    context "when the next lesson is present in the same section" do
+      it "returns the next lesson" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        lesson_second = section.lessons.create!(title: "Second", position: 1)
+        expect(lesson_first.next_lesson).to eq(lesson_second)
+      end
+    end
+
+    context "when the next lesson is present in the next section" do
+      it "returns the next lesson" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        section_second = course.sections.create!(title: "second", position: 1)
+        lesson_second = section_second.lessons.create!(title: "Second", position: 1)
+        expect(lesson_first.next_lesson).to eq(lesson_second)
+      end
+    end
+
+    context "when it is the last lesson of the course" do
+      it "returns nil" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        expect(lesson_first.next_lesson).to be_nil
+      end
+    end
+
+    context "when the next lesson is not last and was removed" do
+      it "returns the next lesson after the deleted one" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        lesson_second = section.lessons.create!(title: "Second", position: 1)
+        lesson_third = section.lessons.create!(title: "Third", position: 2)
+        lesson_second.destroy!
+        expect(lesson_first.next_lesson).to eq(lesson_third)
+      end
+    end
+  end
+
+  describe "Lesson#previous_lesson" do
+    let(:course)  { Course.create!(title: "Course") }
+    let(:section) { course.sections.create!(title: "Section", position: 0) }
+
+    context "when the previous lesson is present in the same section" do
+      it "returns the previous lesson" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        lesson_second = section.lessons.create!(title: "Second", position: 1)
+        expect(lesson_second.previous_lesson).to eq(lesson_first)
+      end
+    end
+
+    context "when the previous lesson is present in the previous section" do
+      it "returns the previous lesson" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        section_second = course.sections.create!(title: "second", position: 1)
+        lesson_second = section_second.lessons.create!(title: "Second", position: 1)
+        expect(lesson_second.previous_lesson).to eq(lesson_first)
+      end
+    end
+
+    context "when it is the first lesson of the course" do
+      it "returns nil" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        expect(lesson_first.previous_lesson).to be_nil
+      end
+    end
+
+    context "when the previous lesson is not first and was removed" do
+      it "returns the previous lesson before the deleted one" do
+        lesson_first = section.lessons.create!(title: "First", position: 0)
+        lesson_second = section.lessons.create!(title: "Second", position: 1)
+        lesson_third = section.lessons.create!(title: "Third", position: 2)
+        lesson_second.destroy!
+        expect(lesson_third.previous_lesson).to eq(lesson_first)
+      end
+    end
+  end
 end
