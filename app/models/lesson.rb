@@ -16,6 +16,14 @@ class Lesson < ApplicationRecord
      end
   end
 
+   def next_lesson
+     all_course_lessons_asc.drop_while { |lesson| lesson != self }.second
+   end
+
+   def previous_lesson
+     all_course_lessons_asc.reverse.drop_while { |lesson| lesson != self }.second
+   end
+
   private
 
   def set_default_position
@@ -23,5 +31,12 @@ class Lesson < ApplicationRecord
       parent = self.section
       self.position = parent.lessons.maximum(:position).to_i + 1
     end
+  end
+
+  def all_course_lessons_asc
+     Lesson.joins(:course)
+           .where(course: { id: course })
+           .order(sections: { position: :asc })
+           .order(lessons: { position: :asc })
   end
 end
