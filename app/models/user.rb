@@ -14,4 +14,11 @@ class User < ApplicationRecord
     completed_count = lesson_completions.where(lesson_id: course.lessons).count
     { completed_count: completed_count, lesson_count: lesson_count }
   end
+
+  def next_lesson(course)
+    completed_lessons_ids = lesson_completions.pluck(:lesson_id)
+    Lesson.joins(:course).where(course: { id: course }).where.not(id: completed_lessons_ids)
+      .order(sections: { position: :asc })
+      .order(lessons: { position: :asc }).first
+  end
 end
