@@ -7,6 +7,7 @@ class User < ApplicationRecord
 
   has_many :enrollments
   has_many :lesson_completions
+  has_many :enrolled_courses, through: :enrollments, source: :course
 
   def course_progress(course)
     lesson_count = course.lessons.count
