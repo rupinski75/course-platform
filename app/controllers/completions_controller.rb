@@ -5,7 +5,10 @@ class CompletionsController < ApplicationController
   def create
     @lesson_completion = current_user.lesson_completions.new(lesson: @lesson)
     if @lesson_completion.save
-      redirect_to lesson_path(@lesson), notice: "Lesson marked as completed!"
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to lesson_path(@lesson), notice: "Lesson marked as completed!" }
+      end
     else
       redirect_to lesson_path(@lesson), alert: "Lesson already completed!"
     end
@@ -16,7 +19,10 @@ class CompletionsController < ApplicationController
   def destroy
     @lesson_completion = current_user.lesson_completions.find_by(lesson: @lesson)
     if @lesson_completion&.destroy
-      redirect_to lesson_path(@lesson), notice: "Completion removed!"
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to lesson_path(@lesson), notice: "Completion removed!" }
+      end
     else
       redirect_to lesson_path(@lesson), alert: "This lesson was not completed"
     end
