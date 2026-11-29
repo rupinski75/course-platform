@@ -1,0 +1,13 @@
+<h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+<% @enrolled_courses.each do |course| %>
+  <div class="flex items-center gap-6">
+    <%= link_to course.title, course_path(course)  %>
+      <% course_progress = current_user.course_progress(course) %>
+      <%= render "courses/progress_ring", completed: course_progress[:completed_count],
+        total:     course_progress[:lesson_count] %>
+      <% next_lesson = current_user.next_lesson(course) %>
+      <% if next_lesson %>
+        <%= link_to "Continue", lesson_path(next_lesson), class: "btn btn-secondary" %>
+      <% end %>
+  </div>
+<% end %>
