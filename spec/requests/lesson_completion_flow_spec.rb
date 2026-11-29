@@ -1,0 +1,61 @@
+require "rails_helper"
+
+RSpec.describe "Lesson completion flow", type: :request do
+
+  let(:user) { User.create!(email: "email@email", password: "password") }
+  let(:course) { Course.create!(title: "Course") }
+  let(:section) { course.sections.create!(title: "Section", position: 0) }
+  let(:lesson) { section.lessons.create!(title: "Lesson") }
+
+  context "when a user completes a lesson" do
+    context "for the html format" do
+      it "creates a lesson completion for that lesson and redirects to the lesson" do
+        sign_in user
+        post lesson_completion_path(lesson)
+        expect(LessonCompletion.all.count).to eq(1)
+        expect(response).to redirect_to(lesson_path(lesson))
+        expect(response).to have_http_status(:found)
+      end
+    end
+
+    context "for the turbo_stream format" do
+      it "creates a lesson completion and replaces the html for complete lesson button" do
+        sign_in user
+        toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
+        post lesson_completion_path(lesson), as: :turbo_stream
+        expect(LessonCompletion.all.count).to eq(1)
+        expect(response.media_type).to eql("text/vnd.turbo-stream.html")
+        expect(response.body).to include(%(action="replace"))
+        expect(response.body).to include(toggle_dom_id)
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+
+  context "when a user toggle the completed lesson button" do
+    context "for the html format" do
+      it "destroys the lesson_completion object and redirects to the lesson" do
+        sign_in user
+        post lesson_completion_path(lesson)
+        delete lesson_completion_path(lesson)
+        expect(LessonCompletion.all.count).to eq(0)
+        expect(response).to redirect_to(lesson_path(lesson))
+        expect(response).to have_http_status(:found)
+      end
+    end
+
+    context "for the turbo_stream format" do
+      it "destroys the lesson_completion object and replaces the html for mark as completed button" do
+        sign_in user
+        toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
+        post lesson_completion_path(lesson)
+        delete lesson_completion_path(lesson), as: :turbo_stream
+        expect(LessonCompletion.all.count).to eq(0)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include(toggle_dom_id)
+        expect(response.body).to include(%(action="replace"))
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+end
