@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "Lesson completion flow", type: :request do
-
   let(:user) { User.create!(email: "email@email", password: "password") }
   let(:course) { Course.create!(title: "Course") }
   let(:section) { course.sections.create!(title: "Section", position: 0) }
