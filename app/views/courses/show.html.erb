@@ -1,3 +1,7 @@
+<% if user_signed_in? %>
+  <%= turbo_stream_from current_user, :lesson_completions %>
+  <% completed_lessons = current_user&.lesson_completions.where(lesson: @course.lessons).pluck(:lesson_id) %>
+<% end %>
 <h1 class="text-2xl font-bold"><%= @course.title %></h1>
 <p class="text-gray-600 mb-4"><%= @course.description %></p>
 <% enrolled = current_user&.enrollments&.exists?(course: @course) %>
@@ -27,14 +31,16 @@
 <% end %>
 <% @course.sections.order(:position).each do |section| %>
   <div class="mb-4">
-    <h2 class="text-lg font-semibold">
+    <h2 class="text-base font-semibold mt-6">
       <%= section.position %>. <%= link_to section.title, section_path(section) %>
     </h2>
-    <ul class="ml-4 list-disc">
       <% section.lessons.order(:position).each do |lesson| %>
-        <li><%= link_to lesson.title, lesson_path(lesson) %></li>
+        <div class="flex items-center gap-3 py-1 hover:bg-gray-100 rounded">
+          <% completed = user_signed_in? ? completed_lessons.include?(lesson.id) : false %>
+          <%= render "lessons/completion_toggle_small", lesson: lesson, completed: completed %>
+          <%= link_to lesson.title, lesson_path(lesson) %>
+        </div>
       <% end %>
-    </ul>
   </div>
   <div class="mb-6">
     <% if current_user&.admin? %>

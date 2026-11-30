@@ -4,7 +4,8 @@ class LessonCompletion < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :lesson_id }
 
-  after_commit :broadcast_toggle, on: [ :create, :destroy ]
+  after_commit :broadcast_toggle, on: [:create, :destroy]
+  after_commit :broadcast_toggle_small, on: [:create, :destroy]
 
   private
 
@@ -13,5 +14,13 @@ class LessonCompletion < ApplicationRecord
       target: ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle),
       partial: "lessons/completion_toggle",
       locals: { lesson: lesson, current_user: user }
+  end
+
+  def broadcast_toggle_small
+    completed = persisted?
+    broadcast_replace_to [ user, :lesson_completions ],
+      target: ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small),
+      partial: "lessons/completion_toggle_small",
+      locals: { lesson: lesson, current_user: user, completed: completed }
   end
 end
