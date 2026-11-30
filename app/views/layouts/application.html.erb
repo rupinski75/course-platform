@@ -26,12 +26,15 @@
     <nav class="bg-white border-b border-gray-200">
       <div class="container mx-auto flex items-center justify-between px-5 py-3">
         <%= link_to "Course Platform", root_path, class: "font-bold" %>
+        <div class="flex items-center gap-3">
         <% if user_signed_in? %>
+          <%= link_to "Dashboard", dashboard_path, class: "text-sm text-gray-600" %>
           <%= button_to "Sign out", destroy_user_session_path, method: :delete,
                          class: "text-sm text-gray-600" %>
          <% else %>
            <%= link_to "Sign in", new_user_session_path, class: "text-sm text-gray-600" %>
-        <% end %>
+         <% end %>
+        </div>
        </div>
     </nav>
     <div class="container mx-auto px-5">
