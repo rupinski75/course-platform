@@ -1,4 +1,7 @@
 <h1 class="text-2xl font-bold mb-4"><%= @lesson.title %></h1>
+<% if user_signed_in? %>
+  <%= turbo_stream_from current_user, :lesson_completions %>
+<% end %>
 <div class="mb-6 lesson-content"><%= @lesson.rendered_content %></div>
 <% next_lesson = @lesson.next_lesson %>
 <% previous_lesson = @lesson.previous_lesson %>
