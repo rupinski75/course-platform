@@ -23,9 +23,23 @@ RSpec.describe "Lesson completion flow", type: :request do
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
         post lesson_completion_path(lesson), as: :turbo_stream
         expect(LessonCompletion.all.count).to eq(1)
-        expect(response.media_type).to eql("text/vnd.turbo-stream.html")
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(action="replace"))
         expect(response.body).to include(toggle_dom_id)
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "for the turbo_stream format and small toggle on the course outline" do
+      it "creates a lesson completion for that lesson and replaces the html for check mark" do
+        sign_in user
+        toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
+        post lesson_completion_path(lesson), as: :turbo_stream
+        expect(LessonCompletion.all.count).to eq(1)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include(%(action="replace"))
+        expect(response.body).to include(toggle_dom_id)
+        expect(response.body).to include("✓")
         expect(response).to have_http_status(:ok)
       end
     end
@@ -53,6 +67,21 @@ RSpec.describe "Lesson completion flow", type: :request do
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(toggle_dom_id)
         expect(response.body).to include(%(action="replace"))
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "for the turbo_stream format and small toggle on the course outline" do
+      it "destroys the lesson_completion object and replaces the html for a hollow circle mark" do
+        sign_in user
+        toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
+        post lesson_completion_path(lesson)
+        delete lesson_completion_path(lesson), as: :turbo_stream
+        expect(LessonCompletion.all.count).to eq(0)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include(toggle_dom_id)
+        expect(response.body).to include(%(action="replace"))
+        expect(response.body).to include("○")
         expect(response).to have_http_status(:ok)
       end
     end
