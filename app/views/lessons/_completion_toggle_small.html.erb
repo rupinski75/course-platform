@@ -1,0 +1,8 @@
+<div id="<%= dom_id(lesson, :completion_toggle_small) %>">
+  <% if completed %>
+    <%= button_to "✓", lesson_completion_path(lesson), method: :delete, class: "text-green-600 cursor-pointer" %>
+  <% else %>
+    <%= button_to "○", lesson_completion_path(lesson), method: :post, class: "cursor-pointer" %>
+  <% end %>
+</div>
+
