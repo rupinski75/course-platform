@@ -4,8 +4,8 @@ class LessonCompletion < ApplicationRecord
 
   validates :user_id, uniqueness: { scope: :lesson_id }
 
-  after_commit :broadcast_toggle, on: [:create, :destroy]
-  after_commit :broadcast_toggle_small, on: [:create, :destroy]
+  after_commit :broadcast_toggle, on: [ :create, :destroy ]
+  after_commit :broadcast_toggle_small, on: [ :create, :destroy ]
 
   private
 
