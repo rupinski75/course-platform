@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rupinski75/course-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/rupinski75/course-platform/actions/workflows/ci.yml)
 
-A work in progress simple course platform which is created to present [App Academy Open Ruby & Rails courses](https://github.com/rupinski75/aa-public-ruby-curriculum) which are no longer available in a hosted version.
+A work in progress simple course platform which is built to present [App Academy Open Ruby & Rails courses](https://github.com/rupinski75/aa-public-ruby-curriculum) which are no longer available in a hosted version.
 
 ## Demo
 
@@ -18,7 +18,9 @@ Live at https://learn.rupinski.pl
 - Two Devise User roles: admin, student. Admin can CRUD courses, sections and lessons. Student can enroll and mark lessons as done/undone.
 - Courses have sections, sections have lessons, shallow routes keep URLs short.
 - Enrollment and lesson completion are join tables with unique pair indexes, duplicates are rejected by the database.
-- Progress is calculated by two count queries: lessons completions > lessons > sections, joined per course for a user.
+- User can track their course progress. It is displayed on the course outline page and the user's dashboard.
+- Done / undone lessons buttons and toggles are wired via Turbo streams and broadcasts so toggles update in place  without a page reload.
+- Lesson content renders from Markdown via kramdown, sanitized to an allowlist of tags to ensure a safe html.
 
 ## Stack
 
@@ -46,10 +48,14 @@ bin/rails db:prepare
 bin/rails server
 ```
 ## TODO and next steps
-- [ ] Dashboard listing enrolled courses and their progress
-- [ ] Continue button jumping to the first unfinished lesson of a course
-- [ ] Next-lesson link on the lesson page, first unfinished in order
-- [ ] Streak counter
-- [ ] Lesson content rendered as Markdown to import AAO Curriculum
-- [ ] Import real content
-- [ ] Better layout and design 
+- [x] Dashboard listing enrolled courses and their progress
+- [x] Continue button jumping to the first unfinished lesson of a course
+- [x] Next-lesson link on the lesson page 
+- [x] Continue link on the dashboard page to the first unfinished lesson
+- [ ] Daily learning streak via a background job
+- [x] Lesson content rendered as Markdown to import AAO Curriculum
+- [x] Import real content
+- [ ] Layout and design improvements
+- [ ] Toast auto dismiss via Stimulus
+- [ ] Better Specs coverage
+- [ ] CI-built docker images
