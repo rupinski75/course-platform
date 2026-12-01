@@ -19,7 +19,7 @@ Live at https://learn.rupinski.pl
 - Courses have sections, sections have lessons, shallow routes keep URLs short.
 - Enrollment and lesson completion are join tables with unique pair indexes, duplicates are rejected by the database.
 - User can track their course progress. It is displayed on the course outline page and the user's dashboard.
-- Done / undone lessons buttons and toggles are wired via Turbo streams and broadcasts so toggles update in place  without a page reload.
+- Done / undone lessons buttons and toggles are wired via Turbo streams and broadcasts so toggles update in place without a page reload.
 - Lesson content renders from Markdown via kramdown, sanitized to an allowlist of tags to ensure a safe html.
 
 ## Stack
@@ -50,8 +50,7 @@ bin/rails server
 ## TODO and next steps
 - [x] Dashboard listing enrolled courses and their progress
 - [x] Continue button jumping to the first unfinished lesson of a course
-- [x] Next-lesson link on the lesson page 
-- [x] Continue link on the dashboard page to the first unfinished lesson
+- [x] Next-lesson link on the lesson page
 - [ ] Daily learning streak via a background job
 - [x] Lesson content rendered as Markdown to import AAO Curriculum
 - [x] Import real content
