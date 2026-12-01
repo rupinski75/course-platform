@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Enrollment and completion flow", type: :request do
+RSpec.describe "Enrollments", type: :request do
   context "normal user flow with content present" do
     it "enrolls, completes a lesson and renders the completion ring" do
       user = User.create!(email: "email2@email.com", password: "password")
