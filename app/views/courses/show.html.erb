@@ -11,7 +11,7 @@
     <%= render "progress_ring", completed: @progress[:completed_count],
                                 total:     @progress[:lesson_count] %>
     <%= button_to "Leave course", course_enrollment_path(@course), method: :delete,
-                  class: "btn btn-danger", data: { turbo_confirm: "Leave this course?" } %>
+                  class: "btn btn-danger", data: { turbo_confirm: "Leave this course? This will remove your course progress!" } %>
   <% else %>
     <%= button_to "Enroll", course_enrollment_path(@course), method: :post,
                   class: "btn btn-primary" %>

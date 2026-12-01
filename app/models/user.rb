@@ -21,4 +21,8 @@ class User < ApplicationRecord
       .order(sections: { position: :asc })
       .order(lessons: { position: :asc }).first
   end
+
+  def enrolled?(course)
+    enrolled_courses.where(id: course).exists?
+  end
 end

@@ -1,8 +1,8 @@
 class EnrollmentsController < ApplicationController
   before_action :authenticate_user!
+  before_action :setup_course
 
   def create
-    @course = Course.find(course_param)
     @enrollment = current_user.enrollments.new(course: @course)
     if @enrollment.save
       redirect_to course_path(@course), notice: "Successfully enrolled!"
@@ -14,8 +14,9 @@ class EnrollmentsController < ApplicationController
   end
 
   def destroy
-    @enrollment = current_user.enrollments.find_by(course: course_param)
+    @enrollment = current_user.enrollments.find_by(course: @course)
     if @enrollment&.destroy
+      current_user.lesson_completions.where(lesson_id: @course.lessons).destroy_all
       redirect_to course_path(course_param), notice: "Unenrolled!"
     else
       redirect_to course_path(course_param), alert: "You are not enrolled in this course!"
@@ -26,5 +27,9 @@ class EnrollmentsController < ApplicationController
 
   def course_param
     params.expect(:course_id)
+  end
+
+  def setup_course
+    @course = Course.find(course_param)
   end
 end
