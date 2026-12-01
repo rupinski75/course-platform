@@ -1,6 +1,7 @@
 class CompletionsController < ApplicationController
   before_action :authenticate_user!
   before_action :setup_lesson
+  before_action :require_enrollment
 
   def create
     @lesson_completion = current_user.lesson_completions.new(lesson: @lesson)
@@ -32,5 +33,11 @@ class CompletionsController < ApplicationController
 
   def setup_lesson
     @lesson = Lesson.find(params.expect(:lesson_id))
+  end
+
+  def require_enrollment
+    unless current_user.enrolled?(@lesson.course)
+      redirect_back_or_to lesson_path(@lesson), alert: "Enroll in this course to track progress"
+    end
   end
 end
