@@ -1,3 +1,3 @@
-<%= turbo_stream.replace dom_id(@lesson, :completion_toggle), partial: "lessons/completion_toggle", locals: { lesson: @lesson } %>
+<%= turbo_stream.replace dom_id(@lesson, :completion_toggle), partial: "lessons/completion_toggle", locals: { lesson: @lesson, completed: @lesson_completion.persisted? } %>
 <%= turbo_stream.replace dom_id(@lesson, :completion_toggle_small), partial: "lessons/completion_toggle_small",
   locals: { lesson: @lesson, completed: @lesson_completion.persisted? } %>

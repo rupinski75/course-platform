@@ -1,5 +1,4 @@
 <div id="<%= dom_id(lesson, :completion_toggle) %>">
-  <% completed = current_user&.lesson_completions.exists?(lesson: lesson) %>
   <% if completed %>
     <%= button_to "Lesson completed", lesson_completion_path(lesson), method: :delete,
       class: "btn btn-success" %>

@@ -1,6 +1,7 @@
 <h1 class="text-2xl font-bold mb-4"><%= @lesson.title %></h1>
 <% if user_signed_in? %>
   <%= turbo_stream_from current_user, :lesson_completions %>
+  <% completed = current_user.lesson_completions.exists?(lesson: @lesson) %>
 <% end %>
 <div class="mb-6 lesson-content"><%= @lesson.rendered_content %></div>
 <% next_lesson = @lesson.next_lesson %>
@@ -9,7 +10,7 @@
   <% if previous_lesson %>
     <%= link_to "Previous lesson", lesson_path(previous_lesson), class: "btn btn-secondary" %>
   <% end %>
-  <%= render "completion_toggle", lesson: @lesson %>
+  <%= render "completion_toggle", lesson: @lesson, completed: completed %>
   <% if next_lesson %>
     <%= link_to "Next lesson", lesson_path(next_lesson), class: "btn btn-secondary" %>
   <% end %>
