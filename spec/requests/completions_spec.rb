@@ -92,6 +92,29 @@ RSpec.describe "Completions", type: :request do
         expect(response).to have_http_status(:ok)
       end
     end
+
+    context "when a user tries to complete a lesson twice" do
+      it "prevents a lesson completion and shows an alert" do
+        sign_in user
+        post course_enrollment_path(course)
+        post lesson_completion_path(lesson)
+        post lesson_completion_path(lesson)
+        expect(user.lesson_completions.count).to eq(1)
+        expect(flash[:alert]).to be_present
+        expect(response).to redirect_to(lesson_path(lesson))
+      end
+    end
+  end
+
+  context "when a signed_in and enrolled user tries to remove completion from an uncompleted lesson" do
+    it "prevents uncompletion, redirects back to the lesson and shows an alert" do
+      sign_in user
+      post course_enrollment_path(course)
+      delete lesson_completion_path(lesson)
+      expect(response).to redirect_to(lesson_path(lesson))
+      expect(flash[:alert]).to be_present
+      expect(user.lesson_completions.count).to eq(0)
+    end
   end
 
   context "when a signed in user is not enrolled and tries to complete a lesson" do
