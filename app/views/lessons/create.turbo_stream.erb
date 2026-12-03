@@ -1,3 +1,6 @@
 <%= turbo_stream.append dom_id(@section, :append_new_lesson),
   partial: "lessons/append_new_lesson",
   locals: { lesson: @lesson } %>
+<%= turbo_stream.replace dom_id(@section, :replace_new_lesson_form),
+  partial: "lessons/form",
+  locals: { section: @section, lesson: @section.lessons.new, via: "inline" } %>
