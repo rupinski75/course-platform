@@ -1,0 +1,3 @@
+<%= turbo_stream.append dom_id(@section, :append_new_lesson),
+  partial: "lessons/append_new_lesson",
+  locals: { lesson: @lesson } %>
