@@ -13,9 +13,15 @@ class LessonsController < ApplicationController
   def create
     @lesson  = @section.lessons.new lesson_params
     if @lesson.save
-      redirect_to lesson_path(@lesson), notice: "Lesson has been created"
+      if params[:via] == "inline"
+        respond_to do |format|
+          format.turbo_stream
+        end
+      else
+        redirect_back_or_to lesson_path(@lesson), notice: "Lesson has been created"
+      end
     else
-      render :new, status: :unprocessable_entity
+       render :new, status: :unprocessable_entity
     end
   end
 
