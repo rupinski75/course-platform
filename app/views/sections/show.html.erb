@@ -5,6 +5,17 @@
   <% end %>
 </ul>
 <% if current_user&.admin? %>
+  <div class="mb-6">
+    <p class="font-bold mb-4">Create lesson</p>
+    <div id="<%= dom_id(@section, :replace_new_lesson_form) %>">
+      <%# pass local 'via: :inline' to pass it through param to controller,
+          to enable turbo stream response %>
+      <%= render "lessons/form",
+        section: @section,
+        lesson: @section.lessons.new,
+        via: :inline %>
+    </div>
+  </div>
   <div class="mb-6 flex gap-4">
     <%= link_to "Add lesson", new_section_lesson_path(@section), class: "btn btn-primary" %>
     <%= link_to "Edit section", edit_section_path(@section), class: "btn btn-secondary" %>
