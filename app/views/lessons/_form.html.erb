@@ -22,4 +22,7 @@
     <%= form.number_field :position, class: "border rounded w-full p-2" %>
   </div>
   <%= form.submit class: "btn btn-primary" %>
+  <% if local_assigns[:via] %>
+    <%= hidden_field_tag :via, "inline" %>
+  <% end %>
 <% end %>
