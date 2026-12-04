@@ -13,7 +13,8 @@ CI.run do
   step "Tests: Prepare", "env RAILS_ENV=test bin/rails db:test:prepare"
   step "Tests: RSpec", "env RAILS_ENV=test bundle exec rspec --format progress"
   step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
-
+  # wipe seeds from thest db
+  step "Tests: Clean", "env RAILS_ENV=test bin/rails db:schema:load"
   # Optional: Run system tests
   # step "Tests: System", "bin/rails test:system"
 
