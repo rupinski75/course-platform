@@ -21,7 +21,11 @@ class LessonsController < ApplicationController
         redirect_back_or_to lesson_path(@lesson), notice: "Lesson has been created"
       end
     else
-       render :new, status: :unprocessable_entity
+      if params[:via] == "inline"
+        respond_to { |format| format.turbo_stream }
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
   end
 
