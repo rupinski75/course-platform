@@ -1,7 +1,7 @@
 class Lesson < ApplicationRecord
   belongs_to :section
   has_one :course, through: :section
-  has_many :lesson_completions
+  has_many :lesson_completions, dependent: :destroy
 
   validates :title, presence: true
 
