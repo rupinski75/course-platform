@@ -37,7 +37,7 @@ RSpec.describe "Lessons", type: :request do
     context "signed_in admin creates a lesson via inline section form" do
       before do
         sign_in admin
-        post section_lessons_path(section), params: { via: "inline", lesson: { title: "inline" } },
+        post section_lessons_path(section), params: { via: "inline", lesson: { title: "inline lesson" } },
                                            headers: { "Accept" => "text/vnd.turbo-stream.html" }
       end
 
@@ -50,11 +50,16 @@ RSpec.describe "Lessons", type: :request do
       end
 
       it "appends the lesson to the section's lesson list" do
-        expect(response.body).to include("#{Lesson.last.id}")
+        expect(response.body).to include(lesson_path(Lesson.last))
       end
 
-      it "replaces a new lesson form for a blank one" do
-        expect(response.body).to include("replace_new_lesson_form")
+      it "updates a new lesson form for a blank one" do
+        expect(response.body).to include(ActionView::RecordIdentifier.dom_id(section, :replace_new_lesson_form))
+        expect(response.body).not_to include(%(value="inline lesson"))
+      end
+
+      it "uses update turbo stream action" do
+        expect(response.body).to include(%(action="update"))
       end
     end
 
@@ -80,12 +85,45 @@ RSpec.describe "Lessons", type: :request do
         post section_lessons_path(section), params: { lesson: { title: "" } }
       end
 
-      it "prevents a lesson creation" do
-        expect(Lesson.count).to eq(0)
+      context "for the standalone form" do
+        it "prevents a lesson creation" do
+          expect(Lesson.count).to eq(0)
+        end
+
+        it "shows a title can't be blank error" do
+          expect(response.body).to include(%(Title can&#39;t be blank))
+        end
+
+        it "has 422 unprocessable content status" do
+          expect(response).to have_http_status(:unprocessable_content)
+        end
       end
 
-      it "shows an title can't be blank error" do
-        expect(response.body).to include(%(Title can&#39;t be blank))
+      context "for the inline form" do
+        before do
+          post section_lessons_path(section), params: { via: "inline", lesson: { title: "" } },
+            headers: { "Accept" => "text/vnd.turbo-stream.html" }
+        end
+
+        it "prevents a lesson creation" do
+          expect(Lesson.count).to eq(0)
+        end
+
+        it "shows a title can't be blank error" do
+          expect(response.body).to include(%(Title can&#39;t be blank))
+        end
+
+        it "uses turbo stream update action" do
+          expect(response.body).to include(%(action="update"))
+        end
+
+        it "has media type turbo stream" do
+          expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        end
+
+        it "updates the new lesson form" do
+          expect(response.body).to include(ActionView::RecordIdentifier.dom_id(section, :replace_new_lesson_form))
+        end
       end
     end
   end
