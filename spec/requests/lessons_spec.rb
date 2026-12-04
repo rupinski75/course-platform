@@ -5,7 +5,7 @@ RSpec.describe "Lessons", type: :request do
   let(:section) { course.sections.create!(title: "Section title") }
   let(:lesson)  { section.lessons.create!(title: "Lesson") }
   let(:admin) { User.create!(email: "admin@email", password: "password", role: :admin) }
-
+  let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
   context "when an anonymous user opens the lesson" do
     it "renders the page" do
@@ -124,6 +124,44 @@ RSpec.describe "Lessons", type: :request do
         it "updates the new lesson form" do
           expect(response.body).to include(ActionView::RecordIdentifier.dom_id(section, :replace_new_lesson_form))
         end
+      end
+    end
+  end
+
+  context "#destroy" do
+    context "signed in admin destroys a lesson" do
+      before do
+        sign_in admin
+      end
+
+      it "destroys the lesson" do
+        expect(lesson).to be_present
+        expect(Lesson.count).to eq(1)
+        delete lesson_path(lesson)
+        expect(Lesson.count).to eq(0)
+      end
+
+      it "destroys a lesson with completion present" do
+        expect(lesson).to be_present
+        expect(lesson_completion).to be_present
+        expect(LessonCompletion.count).to eq(1)
+        expect(Lesson.count).to eq(1)
+        delete lesson_path(lesson)
+        expect(LessonCompletion.count).to eq(0)
+        expect(Lesson.count).to eq(0)
+      end
+
+      it "destroys a completed lesson during a section deletion" do
+        expect(lesson).to be_present
+        expect(section).to be_present
+        expect(lesson_completion).to be_present
+        expect(LessonCompletion.count).to eq(1)
+        expect(Section.count).to eq(1)
+        expect(Lesson.count).to eq(1)
+        delete section_path(section)
+        expect(Lesson.count).to eq(0)
+        expect(Section.count).to eq(0)
+        expect(LessonCompletion.count).to eq(0)
       end
     end
   end
