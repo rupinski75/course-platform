@@ -26,7 +26,7 @@
                   course_path(@course),
                   method: :delete,
                   class: "btn btn-danger",
-                  data: { turbo_confirm: "Delete this course?" } %>
+                  data: { turbo_confirm: "Delete this course? It will also delete all data for that course: sections, lessons, completions and enrollments." } %>
   </div>
 <% end %>
 <% @course.sections.order(:position).each do |section| %>
