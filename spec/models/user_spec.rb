@@ -1,6 +1,11 @@
 require "rails_helper"
 
 RSpec.describe User do
+  let(:course) { Course.create!(title: "Course") }
+  let(:section) { course.sections.create!(title: "Section", position: 0) }
+  let(:user) { User.create!(email: "email@email", password: "password") }
+  let(:lesson) { section.lessons.create!(title: "Lesson title") }
+
   describe "#course_progress" do
     it "returns completed and total lesson counts of that course" do
       user = User.create!(email: "email@email.com", password: "password")
@@ -88,6 +93,34 @@ RSpec.describe User do
         lesson_third = section_second.lessons.create!(title: "Lesson third")
         user.lesson_completions.create!(user: user, lesson: lesson_first)
         expect(user.next_lesson(course)).to eq(lesson_second)
+      end
+    end
+  end
+
+  describe "#destroy" do
+    context "when a user has no dependents" do
+      it "deletes a user" do
+        expect { user.destroy! }.to change { User.exists?(user.id) }.from(true).to(false)
+      end
+    end
+
+    context "when a user has an enrollment" do
+      let(:enrollment) { course.enrollments.create!(user: user) }
+
+      it "deletes a user with dependent enrollment" do
+        expect { user.destroy! }
+          .to change { User.exists?(user.id) }.from(true).to(false)
+          .and change { Enrollment.exists?(enrollment.id) }.from(true).to(false)
+      end
+    end
+
+    context "when a user has a completed lesson" do
+      let(:completed_lesson) { lesson.lesson_completions.create!(user: user) }
+
+      it "deletes a user with dependent lesson_completion" do
+        expect { user.destroy! }
+          .to change { User.exists?(user.id) }.from(true).to(false)
+          .and change { LessonCompletion.exists?(completed_lesson.id) }.from(true).to(false)
       end
     end
   end
