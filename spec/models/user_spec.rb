@@ -7,9 +7,7 @@ RSpec.describe User do
   let(:lesson) { section.lessons.create!(title: "Lesson title") }
 
   describe "#course_progress" do
-
     it "returns completed and total lesson counts of that course" do
-
       5.times do |i|
         section.lessons.create!(title: "title #{i}")
       end
@@ -21,7 +19,6 @@ RSpec.describe User do
     end
 
     it "does not count another course's completions" do
-
       5.times do |i|
         section.lessons.create!(title: "title #{i}")
       end
