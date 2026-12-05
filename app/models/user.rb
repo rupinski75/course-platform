@@ -5,8 +5,8 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
   enum :role, { student: 0, admin: 1 }
 
-  has_many :enrollments
-  has_many :lesson_completions
+  has_many :enrollments, dependent: :destroy
+  has_many :lesson_completions, dependent: :destroy
   has_many :enrolled_courses, through: :enrollments, source: :course
 
   def course_progress(course)
