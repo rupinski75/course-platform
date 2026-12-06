@@ -1,8 +1,9 @@
 class CoursesController < ApplicationController
   before_action :require_admin, except: [ :index, :show ]
   before_action :setup_course, only: [ :edit, :show, :update, :destroy ]
+
   def index
-    @courses = Course.all
+    @courses = Course.visible_to(current_user)
   end
 
   def new
