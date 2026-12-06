@@ -70,4 +70,70 @@ RSpec.describe "Courses", type: :request do
       end
     end
   end
+
+  describe "#show" do
+
+    context "when the course is not published" do
+      
+      let(:unpublished_course) { Course.create!(title: "Unpublished", published: false) }
+
+      context "for an anonymous user" do
+        
+        it "is not be visible" do
+          get course_path(unpublished_course)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "for a signed in student" do
+
+        it "is not visible" do
+          sign_in user
+          get course_path(unpublished_course)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "for a signed in admin" do
+        
+        it "is visible" do
+          sign_in admin
+          get course_path(unpublished_course)
+          expect(response).to have_http_status(:ok)
+        end
+      end
+    end
+  end
+
+  describe "#index" do
+
+    context "when one of the courses is not published" do
+
+      let!(:unpublished_course) { Course.create!(title: "Unpublished", published: false) }
+
+      context "for an anonymous user" do
+
+        it "is not visible" do
+          get courses_path
+          expect(response.body).not_to include("Unpublished")
+        end
+      end
+
+      context "for a signed in student" do
+        it "is not visible" do
+          sign_in user
+          get courses_path
+          expect(response.body).not_to include("Unpublished")
+        end
+      end
+
+      context "for an admin" do
+        it "is visible" do
+          sign_in admin
+          get courses_path
+          expect(response.body).to include("Unpublished")
+        end
+      end
+    end
+  end
 end
