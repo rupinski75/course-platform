@@ -46,6 +46,6 @@ class CoursesController < ApplicationController
   end
 
   def setup_course
-    @course = Course.find(params.expect(:id))
+    @course = Course.visible_to(current_user).find(params.expect(:id))
   end
 end
