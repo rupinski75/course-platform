@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Courses", type: :request do
-  let(:course) { Course.create!(title: "Title") }
+  let(:course) { Course.create!(title: "Title", published: true) }
   let(:section) { course.sections.create!(title: "Title", position: 0) }
   let!(:lesson1) { section.lessons.create!(title: "Lesson1") }
   let!(:lesson2) { section.lessons.create!(title: "Lesson2") }
