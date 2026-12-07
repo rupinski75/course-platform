@@ -49,7 +49,7 @@ class LessonsController < ApplicationController
   private
 
   def setup_lesson
-    @lesson = Lesson.find(params.expect(:id))
+    @lesson = Lesson.visible_to(current_user).find(params.expect(:id))
   end
 
   def lesson_params
@@ -57,6 +57,6 @@ class LessonsController < ApplicationController
   end
 
   def setup_section
-    @section = Section.find(params.expect(:section_id))
+    @section = Section.visible_to(current_user).find(params.expect(:section_id))
   end
 end
