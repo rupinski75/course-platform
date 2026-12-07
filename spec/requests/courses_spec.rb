@@ -76,7 +76,7 @@ RSpec.describe "Courses", type: :request do
       let(:unpublished_course) { Course.create!(title: "Unpublished", published: false) }
 
       context "for an anonymous user" do
-        it "is not be visible" do
+        it "is not visible" do
           get course_path(unpublished_course)
           expect(response).to have_http_status(:not_found)
         end
