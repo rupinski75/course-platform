@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe "Lessons", type: :request do
-  let(:course)  { Course.create!(title: "Course title") }
+  let(:course)  { Course.create!(title: "Course title", published: true) }
   let(:section) { course.sections.create!(title: "Section title") }
   let(:lesson)  { section.lessons.create!(title: "Lesson") }
   let(:admin) { User.create!(email: "admin@email", password: "password", role: :admin) }
   let(:student) { User.create!(email: "student@email", password: "password", role: :student) }
   let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
-  context "when an anonymous user opens the lesson" do
+  context "when an anonymous user opens the lesson of a published course" do
     it "renders the page" do
       get lesson_path(lesson)
       expect(response).to have_http_status(:ok)
