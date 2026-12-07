@@ -5,6 +5,7 @@ RSpec.describe "Lessons", type: :request do
   let(:section) { course.sections.create!(title: "Section title") }
   let(:lesson)  { section.lessons.create!(title: "Lesson") }
   let(:admin) { User.create!(email: "admin@email", password: "password", role: :admin) }
+  let(:student) { User.create!(email: "student@email", password: "password", role: :student) }
   let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
   context "when an anonymous user opens the lesson" do
@@ -162,6 +163,38 @@ RSpec.describe "Lessons", type: :request do
         expect(Lesson.count).to eq(0)
         expect(Section.count).to eq(0)
         expect(LessonCompletion.count).to eq(0)
+      end
+    end
+  end
+
+  describe "#show" do
+    let(:private_course) { Course.create!(title: "Title", published: false) }
+    let(:private_section) { private_course.sections.create!(title: "Title", position: 0) }
+    let(:private_lesson) { private_section.lessons.create!(title: "Title") }
+
+    context "when the course is not published" do
+
+      context "for an anonymous user" do
+        it "is not visible" do
+          get lesson_path(private_lesson)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "for a signed in student" do
+        it "is not visible" do
+          sign_in student
+          get lesson_path(private_lesson)
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "for a signed in admin" do
+        it "is visible" do
+          sign_in admin
+          get lesson_path(private_lesson)
+          expect(response).to have_http_status(:ok)
+        end
       end
     end
   end
