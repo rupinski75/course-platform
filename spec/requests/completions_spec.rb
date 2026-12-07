@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Completions", type: :request do
   let(:user) { User.create!(email: "email@email", password: "password") }
-  let(:course) { Course.create!(title: "Course") }
+  let(:course) { Course.create!(title: "Course", published: true) }
   let(:section) { course.sections.create!(title: "Section", position: 0) }
   let(:lesson) { section.lessons.create!(title: "Lesson") }
 
