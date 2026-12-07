@@ -6,6 +6,10 @@ class Section < ApplicationRecord
 
   before_create :set_default_position
 
+  def self.visible_to(user)
+    joins(:course).merge(Course.visible_to(user))
+  end
+
   private
 
   def set_default_position
