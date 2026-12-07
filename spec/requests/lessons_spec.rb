@@ -173,7 +173,6 @@ RSpec.describe "Lessons", type: :request do
     let(:private_lesson) { private_section.lessons.create!(title: "Title") }
 
     context "when the course is not published" do
-
       context "for an anonymous user" do
         it "is not visible" do
           get lesson_path(private_lesson)

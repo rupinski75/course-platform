@@ -4,7 +4,7 @@ RSpec.describe "Dashboards", type: :request do
   let(:course) { Course.create!(title: "Unpublished Course", published: true) }
   let(:student) { User.create!(email: "student@email", password: "password", role: :student) }
   let(:admin) { User.create!(email: "admin@email", password: "password", role: :admin) }
-  
+
   describe "#show" do
     context "when a user is enrolled to a published course which is then unpublished" do
       context "for a signed in student" do
