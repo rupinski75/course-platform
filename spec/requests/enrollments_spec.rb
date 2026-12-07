@@ -1,8 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Enrollments", type: :request do
-  let(:user) { User.create!(email: "email@email", password: "password") }
-  let(:course) { Course.create!(title: "Title") }
+  let(:user) { User.create!(email: "email@email", password: "password", role: :student) }
+  let(:admin) { User.create!(email: "email@email", password: "password", role: :admin) }
+  let(:course) { Course.create!(title: "Title", published: true) }
 
   context "create" do
     context "signed in user enroll for a course" do
@@ -21,6 +22,28 @@ RSpec.describe "Enrollments", type: :request do
         post course_enrollment_path(course)
         post course_enrollment_path(course)
         expect(user.enrollments.count).to eq(1)
+        expect(response).to have_http_status(:redirect)
+      end
+    end
+
+    context "when a student tries to enroll to not published course" do
+      before { course.update!(published: false) }
+
+      it "does not enroll the student for the course" do
+        sign_in user
+        expect { post course_enrollment_path(course) }
+          .not_to change { user.enrollments.count }
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context "when an admin tries to enroll to not published course" do
+      before { course.update!(published: false) }
+
+      it "enrolls the admin for the course" do
+        sign_in admin
+        expect { post course_enrollment_path(course) }
+          .to change { admin.enrollments.count }
         expect(response).to have_http_status(:redirect)
       end
     end
