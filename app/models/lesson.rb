@@ -24,6 +24,10 @@ class Lesson < ApplicationRecord
      all_course_lessons_asc.reverse.drop_while { |lesson| lesson != self }.second
    end
 
+   def self.visible_to(user)
+     joins(:section).merge(Section.visible_to(user))
+   end
+
   private
 
   def set_default_position
