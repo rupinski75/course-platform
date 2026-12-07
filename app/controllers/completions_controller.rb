@@ -32,7 +32,7 @@ class CompletionsController < ApplicationController
   private
 
   def setup_lesson
-    @lesson = Lesson.find(params.expect(:lesson_id))
+    @lesson = Lesson.visible_to(current_user).find(params.expect(:lesson_id))
   end
 
   def require_enrollment
