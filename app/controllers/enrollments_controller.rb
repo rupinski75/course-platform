@@ -30,6 +30,6 @@ class EnrollmentsController < ApplicationController
   end
 
   def setup_course
-    @course = Course.find(course_param)
+    @course = Course.visible_to(current_user).find(course_param)
   end
 end
