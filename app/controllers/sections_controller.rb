@@ -43,10 +43,10 @@ class SectionsController < ApplicationController
   end
 
   def setup_section
-    @section = Section.find(params.expect(:id))
+    @section = Section.visible_to(current_user).find(params.expect(:id))
   end
 
   def setup_course
-    @course = Course.find(params.expect(:course_id))
+    @course = Course.visible_to(current_user).find(params.expect(:course_id))
   end
 end
