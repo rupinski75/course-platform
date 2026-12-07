@@ -135,4 +135,16 @@ RSpec.describe "Completions", type: :request do
       expect(response).to redirect_to(new_user_session_path)
     end
   end
+
+  context "when an enrolled student's course is unpublished afterwards" do
+    before { Enrollment.create!(user: user, course: course) }
+    before { course.update!(published: false) }
+
+    it "does not create a completion" do
+      sign_in user
+      expect { post lesson_completion_path(lesson) }
+        .not_to change { LessonCompletion.count }
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
