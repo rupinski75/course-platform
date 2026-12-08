@@ -1,6 +1,12 @@
 <h1 class="text-2xl font-bold mb-4">Courses</h1>
-<ul class="ml-4 list-disc">
+<div class="flex flex-wrap gap-4">
   <% @courses.each do |course| %>
-    <li><%= link_to course.title, course_path(course) %></li>
+    <%= link_to course_path(course),
+      class: "block border rounded p-4 w-full sm:w-80 cursor-pointer hover:bg-gray-50 hover:shadow-md" do %>
+      <span class="text-lg font-semibold"><%= course.title %></span>
+      <% if course.description.present? %>
+        <p class="mt-2 text-sm text-gray-600"><%= truncate(course.description, length: 140) %></p>
+      <% end %>
+    <% end %>
   <% end %>
-</ul>
+</div>
