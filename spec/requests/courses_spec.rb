@@ -101,6 +101,18 @@ RSpec.describe "Courses", type: :request do
   end
 
   describe "#index" do
+    context "when the course is published" do
+      let!(:course) do
+        Course.create!(title: "Visible course",
+                       description: "A short course description for the index card",
+                       published: true)
+      end
+      it "shows the title and description to an anonymous user" do
+        get courses_path
+        expect(response.body).to include("Visible course")
+        expect(response.body).to include("A short course description for the index card")
+      end
+    end
     context "when one of the courses is not published" do
       let!(:unpublished_course) { Course.create!(title: "Unpublished", published: false) }
 
