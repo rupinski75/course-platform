@@ -139,5 +139,22 @@ RSpec.describe "Courses", type: :request do
         end
       end
     end
+
+    describe "new course link" do
+      context "for a signed in admin" do
+        it "shows a 'New course' link" do
+          sign_in admin
+          get courses_path
+          expect(response.body).to include("New course")
+        end
+      end
+
+      context "for an anonymous user" do
+        it "does not show the 'New course' link" do
+          get courses_path
+          expect(response.body).not_to include("New course")
+        end
+      end
+    end
   end
 end
