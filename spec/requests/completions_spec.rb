@@ -14,8 +14,8 @@ RSpec.describe "Completions", type: :request do
 
     context "for the html format" do
       it "creates a lesson completion for that lesson and redirects to the lesson" do
-        post lesson_completion_path(lesson)
-        expect(LessonCompletion.all.count).to eq(1)
+        expect { post lesson_completion_path(lesson) }
+          .to change { LessonCompletion.count }.from(0).to(1)
         expect(response).to redirect_to(lesson_path(lesson))
         expect(response).to have_http_status(:found)
       end
@@ -24,8 +24,8 @@ RSpec.describe "Completions", type: :request do
     context "for the turbo_stream format" do
       it "creates a lesson completion and replaces the html for complete lesson button" do
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
-        post lesson_completion_path(lesson), as: :turbo_stream
-        expect(LessonCompletion.all.count).to eq(1)
+        expect { post lesson_completion_path(lesson), as: :turbo_stream }
+          .to change { LessonCompletion.count }.from(0).to(1)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(action="replace"))
         expect(response.body).to include(toggle_dom_id)
@@ -36,8 +36,8 @@ RSpec.describe "Completions", type: :request do
     context "for the turbo_stream format and small toggle on the course outline" do
       it "creates a lesson completion for that lesson and replaces the html for check mark" do
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
-        post lesson_completion_path(lesson), as: :turbo_stream
-        expect(LessonCompletion.all.count).to eq(1)
+        expect { post lesson_completion_path(lesson), as: :turbo_stream }
+          .to change { LessonCompletion.count }.from(0).to(1)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(action="replace"))
         expect(response.body).to include(toggle_dom_id)
@@ -56,9 +56,8 @@ RSpec.describe "Completions", type: :request do
     context "for the html format" do
       it "destroys the lesson_completion object and redirects to the lesson" do
         post lesson_completion_path(lesson)
-        expect(LessonCompletion.all.count).to eq(1)
-        delete lesson_completion_path(lesson)
-        expect(LessonCompletion.all.count).to eq(0)
+        expect { delete lesson_completion_path(lesson) }
+          .to change { LessonCompletion.count }.from(1).to(0)
         expect(response).to redirect_to(lesson_path(lesson))
         expect(response).to have_http_status(:found)
       end
@@ -68,8 +67,8 @@ RSpec.describe "Completions", type: :request do
       it "destroys the lesson_completion object and replaces the html for mark as completed button" do
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
         post lesson_completion_path(lesson)
-        delete lesson_completion_path(lesson), as: :turbo_stream
-        expect(LessonCompletion.all.count).to eq(0)
+        expect { delete lesson_completion_path(lesson), as: :turbo_stream }
+          .to change { LessonCompletion.count }.from(1).to(0)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(toggle_dom_id)
         expect(response.body).to include(%(action="replace"))
@@ -81,8 +80,8 @@ RSpec.describe "Completions", type: :request do
       it "destroys the lesson_completion object and replaces the html for a hollow circle mark" do
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
         post lesson_completion_path(lesson)
-        delete lesson_completion_path(lesson), as: :turbo_stream
-        expect(LessonCompletion.all.count).to eq(0)
+        expect { delete lesson_completion_path(lesson), as: :turbo_stream }
+          .to change { LessonCompletion.count }.from(1).to(0)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(toggle_dom_id)
         expect(response.body).to include(%(action="replace"))
@@ -93,9 +92,11 @@ RSpec.describe "Completions", type: :request do
 
     context "when a user tries to complete a lesson twice" do
       it "prevents a lesson completion and shows an alert" do
-        post lesson_completion_path(lesson)
-        post lesson_completion_path(lesson)
-        expect(user.lesson_completions.count).to eq(1)
+        expect do
+          post lesson_completion_path(lesson)
+          post lesson_completion_path(lesson)
+        end
+          .to change { user.lesson_completions.count }.from(0).to(1)
         expect(flash[:alert]).to be_present
         expect(response).to redirect_to(lesson_path(lesson))
       end
@@ -106,18 +107,19 @@ RSpec.describe "Completions", type: :request do
     it "prevents uncompletion, redirects back to the lesson and shows an alert" do
       sign_in user
       post course_enrollment_path(course)
-      delete lesson_completion_path(lesson)
+      expect { delete lesson_completion_path(lesson) }
+        .not_to change { user.lesson_completions.count }
+        .from(0)
       expect(response).to redirect_to(lesson_path(lesson))
       expect(flash[:alert]).to be_present
-      expect(user.lesson_completions.count).to eq(0)
     end
   end
 
   context "when a signed in user is not enrolled and tries to complete a lesson" do
     it "redirects back or to the lesson and shows an alert" do
       sign_in user
-      post lesson_completion_path(lesson)
-      expect(LessonCompletion.all.count).to eq(0)
+      expect { post lesson_completion_path(lesson) }
+        .not_to change { LessonCompletion.count }.from(0)
       expect(flash[:alert]).to be_present
       expect(response).to redirect_to(lesson_path(lesson))
     end
@@ -125,8 +127,8 @@ RSpec.describe "Completions", type: :request do
 
   context "when an anonymous user tries to complete a lesson" do
     it "creates no lesson completion and redirects to the login page" do
-      post lesson_completion_path(lesson)
-      expect(LessonCompletion.all.count).to eq(0)
+      expect { post lesson_completion_path(lesson) }
+        .not_to change { LessonCompletion.count }.from(0)
       expect(flash[:alert]).to be_present
       expect(response).to redirect_to(new_user_session_path)
     end
@@ -139,7 +141,7 @@ RSpec.describe "Completions", type: :request do
     it "does not create a completion" do
       sign_in user
       expect { post lesson_completion_path(lesson) }
-        .not_to change { LessonCompletion.count }
+        .not_to change { LessonCompletion.count }.from(0)
       expect(response).to have_http_status(:not_found)
     end
   end
