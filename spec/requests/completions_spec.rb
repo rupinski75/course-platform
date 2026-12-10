@@ -7,10 +7,13 @@ RSpec.describe "Completions", type: :request do
   let(:lesson) { section.lessons.create!(title: "Lesson") }
 
   context "when a user is enrolled and completes a lesson" do
+    before do
+      sign_in user
+      post course_enrollment_path(course)
+    end
+
     context "for the html format" do
       it "creates a lesson completion for that lesson and redirects to the lesson" do
-        sign_in user
-        post course_enrollment_path(course)
         post lesson_completion_path(lesson)
         expect(LessonCompletion.all.count).to eq(1)
         expect(response).to redirect_to(lesson_path(lesson))
@@ -20,8 +23,6 @@ RSpec.describe "Completions", type: :request do
 
     context "for the turbo_stream format" do
       it "creates a lesson completion and replaces the html for complete lesson button" do
-        sign_in user
-        post course_enrollment_path(course)
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
         post lesson_completion_path(lesson), as: :turbo_stream
         expect(LessonCompletion.all.count).to eq(1)
@@ -34,8 +35,6 @@ RSpec.describe "Completions", type: :request do
 
     context "for the turbo_stream format and small toggle on the course outline" do
       it "creates a lesson completion for that lesson and replaces the html for check mark" do
-        sign_in user
-        post course_enrollment_path(course)
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
         post lesson_completion_path(lesson), as: :turbo_stream
         expect(LessonCompletion.all.count).to eq(1)
@@ -49,10 +48,13 @@ RSpec.describe "Completions", type: :request do
   end
 
   context "when a user toggle the completed lesson button" do
+    before do
+      sign_in user
+      post course_enrollment_path(course)
+    end
+
     context "for the html format" do
       it "destroys the lesson_completion object and redirects to the lesson" do
-        sign_in user
-        post course_enrollment_path(course)
         post lesson_completion_path(lesson)
         expect(LessonCompletion.all.count).to eq(1)
         delete lesson_completion_path(lesson)
@@ -64,8 +66,6 @@ RSpec.describe "Completions", type: :request do
 
     context "for the turbo_stream format" do
       it "destroys the lesson_completion object and replaces the html for mark as completed button" do
-        sign_in user
-        post course_enrollment_path(course)
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle)
         post lesson_completion_path(lesson)
         delete lesson_completion_path(lesson), as: :turbo_stream
@@ -79,8 +79,6 @@ RSpec.describe "Completions", type: :request do
 
     context "for the turbo_stream format and small toggle on the course outline" do
       it "destroys the lesson_completion object and replaces the html for a hollow circle mark" do
-        sign_in user
-        post course_enrollment_path(course)
         toggle_dom_id = ActionView::RecordIdentifier.dom_id(lesson, :completion_toggle_small)
         post lesson_completion_path(lesson)
         delete lesson_completion_path(lesson), as: :turbo_stream
@@ -95,8 +93,6 @@ RSpec.describe "Completions", type: :request do
 
     context "when a user tries to complete a lesson twice" do
       it "prevents a lesson completion and shows an alert" do
-        sign_in user
-        post course_enrollment_path(course)
         post lesson_completion_path(lesson)
         post lesson_completion_path(lesson)
         expect(user.lesson_completions.count).to eq(1)
