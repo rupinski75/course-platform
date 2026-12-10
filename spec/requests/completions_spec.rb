@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Completions", type: :request do
+RSpec.describe "Completions", type: :request, aggregate_failures: true do
   let(:user) { User.create!(email: "email@email", password: "password") }
   let(:course) { Course.create!(title: "Course", published: true) }
   let(:section) { course.sections.create!(title: "Section", position: 0) }
