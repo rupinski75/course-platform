@@ -6,11 +6,15 @@ RSpec.describe "Completions", type: :request, aggregate_failures: true do
   let(:section) { course.sections.create!(title: "Section", position: 0) }
   let(:lesson) { section.lessons.create!(title: "Lesson") }
 
-  context "when a user is enrolled and completes a lesson" do
+  shared_context "signed in and enrolled" do
     before do
       sign_in user
       post course_enrollment_path(course)
     end
+  end
+
+  context "when a user is enrolled and completes a lesson" do
+    include_context "signed in and enrolled"
 
     context "for the html format" do
       it "creates a lesson completion for that lesson and redirects to the lesson" do
@@ -48,10 +52,7 @@ RSpec.describe "Completions", type: :request, aggregate_failures: true do
   end
 
   context "when a user toggle the completed lesson button" do
-    before do
-      sign_in user
-      post course_enrollment_path(course)
-    end
+    include_context "signed in and enrolled"
 
     context "for the html format" do
       it "destroys the lesson_completion object and redirects to the lesson" do
@@ -89,24 +90,24 @@ RSpec.describe "Completions", type: :request, aggregate_failures: true do
         expect(response).to have_http_status(:ok)
       end
     end
+  end
 
-    context "when a user tries to complete a lesson twice" do
-      it "prevents a lesson completion and shows an alert" do
-        expect do
-          post lesson_completion_path(lesson)
-          post lesson_completion_path(lesson)
-        end
-          .to change { user.lesson_completions.count }.from(0).to(1)
-        expect(flash[:alert]).to be_present
-        expect(response).to redirect_to(lesson_path(lesson))
+  context "when a user tries to complete a lesson twice" do
+    include_context "signed in and enrolled"
+    it "prevents a lesson completion and shows an alert" do
+      expect do
+        post lesson_completion_path(lesson)
+        post lesson_completion_path(lesson)
       end
+        .to change { user.lesson_completions.count }.from(0).to(1)
+      expect(flash[:alert]).to be_present
+      expect(response).to redirect_to(lesson_path(lesson))
     end
   end
 
   context "when a signed_in and enrolled user tries to remove completion from an uncompleted lesson" do
+    include_context "signed in and enrolled"
     it "prevents uncompletion, redirects back to the lesson and shows an alert" do
-      sign_in user
-      post course_enrollment_path(course)
       expect { delete lesson_completion_path(lesson) }
         .not_to change { user.lesson_completions.count }
         .from(0)
