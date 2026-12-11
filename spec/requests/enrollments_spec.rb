@@ -65,8 +65,8 @@ RSpec.describe "Enrollments", type: :request, aggregate_failures: true do
         delete course_enrollment_path(course)
         expect(user.lesson_completions.count).to eq(0)
         expect(response).to redirect_to(course_path(course))
-        expect(flash[:notice]).to be_present
         expect(user.enrollments).to be_blank
+        expect(flash[:notice]).to eq("Unenrolled!")
       end
     end
 
@@ -75,7 +75,7 @@ RSpec.describe "Enrollments", type: :request, aggregate_failures: true do
       it "prevents unenrollment and shows a flash" do
         delete course_enrollment_path(course)
         expect(response).to redirect_to(course_path(course))
-        expect(flash[:alert]).to be_present
+        expect(flash[:alert]).to eq("You are not enrolled in this course!")
         expect(user.enrollments).to be_blank
       end
     end
