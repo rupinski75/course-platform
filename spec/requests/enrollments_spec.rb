@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Enrollments", type: :request do
+RSpec.describe "Enrollments", type: :request, aggregate_failures: true do
   let(:user) { User.create!(email: "email@email", password: "password", role: :student) }
   let(:admin) { User.create!(email: "admin@email", password: "password", role: :admin) }
   let(:course) { Course.create!(title: "Title", published: true) }
