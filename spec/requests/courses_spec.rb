@@ -29,7 +29,7 @@ RSpec.describe "Courses", type: :request do
       before { sign_in user }
       it "shows the enroll button instead of the ring" do
         get course_path(course)
-        expect(response.body).to include(%(Enroll))
+        expect(response.body).to include(%(>Enroll</button>))
         expect(response.body).not_to include(%(stroke-dashoffset))
         expect(response).to have_http_status(:ok)
       end
