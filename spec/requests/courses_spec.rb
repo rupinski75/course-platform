@@ -3,15 +3,19 @@ require "rails_helper"
 RSpec.describe "Courses", type: :request do
   let(:course) { Course.create!(title: "Title", published: true) }
   let(:section) { course.sections.create!(title: "Title", position: 0) }
-  let!(:lesson1) { section.lessons.create!(title: "Lesson1") }
-  let!(:lesson2) { section.lessons.create!(title: "Lesson2") }
+  let(:lesson1) { section.lessons.create!(title: "Lesson1") }
+  let(:lesson2) { section.lessons.create!(title: "Lesson2") }
   let(:user) { User.create!(email: "email@email", password: "password") }
   let(:admin) { User.create!(email: "email@admin", password: "password", role: :admin) }
 
   describe "progress circle" do
     
     context "when a user is enrolled and has partial progress" do
-      before { sign_in user }
+      before do
+        sign_in user
+        lesson1
+        lesson2
+      end
       it "shows a progress circle on a course outline" do
         post course_enrollment_path(course)
         post lesson_completion_path(lesson1)
