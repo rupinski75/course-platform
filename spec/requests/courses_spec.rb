@@ -9,7 +9,6 @@ RSpec.describe "Courses", type: :request do
   let(:admin) { User.create!(email: "email@admin", password: "password", role: :admin) }
 
   describe "progress circle" do
-    
     context "when a user is enrolled and has partial progress" do
       before do
         sign_in user
@@ -46,7 +45,7 @@ RSpec.describe "Courses", type: :request do
       end
 
       it "destroys a course with an enrollment present" do
-        enrollment = course.enrollments.create!(course: course, user: admin)
+        enrollment = course.enrollments.create!(user: admin)
         expect { delete course_path(course) }
           .to change { Course.exists?(course.id) }.from(true).to(false)
           .and change { Enrollment.exists?(enrollment.id) }.from(true).to(false)
@@ -65,7 +64,6 @@ RSpec.describe "Courses", type: :request do
       end
 
       it "destroys a course with a lesson completion present" do
-        enrollment = course.enrollments.create!(user: admin)
         lesson_completion = LessonCompletion.create!(lesson: lesson1, user: admin)
         expect { delete course_path(course) }
           .to change { Course.exists?(course.id) }.from(true).to(false)
@@ -87,6 +85,7 @@ RSpec.describe "Courses", type: :request do
 
       context "for a signed in student" do
         before { sign_in user }
+
         it "is not visible" do
           get course_path(unpublished_course)
           expect(response).to have_http_status(:not_found)
@@ -95,6 +94,7 @@ RSpec.describe "Courses", type: :request do
 
       context "for a signed in admin" do
         before { sign_in admin }
+
         it "is visible" do
           get course_path(unpublished_course)
           expect(response).to have_http_status(:ok)
@@ -110,12 +110,14 @@ RSpec.describe "Courses", type: :request do
                        description: "A short course description for the index card",
                        published: true)
       end
+
       it "shows the title and description to an anonymous user" do
         get courses_path
         expect(response.body).to include("Visible course")
         expect(response.body).to include("A short course description for the index card")
       end
     end
+
     context "when one of the courses is not published" do
       let!(:unpublished_course) { Course.create!(title: "Unpublished", published: false) }
 
@@ -128,6 +130,7 @@ RSpec.describe "Courses", type: :request do
 
       context "for a signed in student" do
         before { sign_in user }
+
         it "is not visible" do
           get courses_path
           expect(response.body).not_to include("Unpublished")
@@ -136,6 +139,7 @@ RSpec.describe "Courses", type: :request do
 
       context "for an admin" do
         before { sign_in admin }
+
         it "is visible" do
           get courses_path
           expect(response.body).to include("Unpublished")
@@ -146,6 +150,7 @@ RSpec.describe "Courses", type: :request do
     describe "new course link" do
       context "for a signed in admin" do
         before { sign_in admin }
+
         it "shows a 'New course' link" do
           get courses_path
           expect(response.body).to include("New course")
