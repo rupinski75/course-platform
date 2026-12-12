@@ -8,7 +8,7 @@ RSpec.describe "Courses", type: :request do
   let(:user) { User.create!(email: "email@email", password: "password") }
   let(:admin) { User.create!(email: "email@admin", password: "password", role: :admin) }
 
-  context "progress circle" do
+  describe "progress circle" do
     
     context "when a user is enrolled and has partial progress" do
       before { sign_in user }
@@ -32,7 +32,7 @@ RSpec.describe "Courses", type: :request do
     end
   end
 
-  context "#destroy" do
+  describe "#destroy" do
     context "signed in admin destroys a course" do
       before { sign_in admin }
 
