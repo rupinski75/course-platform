@@ -9,9 +9,10 @@ RSpec.describe "Courses", type: :request do
   let(:admin) { User.create!(email: "email@admin", password: "password", role: :admin) }
 
   context "progress circle" do
+    
     context "when a user is enrolled and has partial progress" do
+      before { sign_in user }
       it "shows a progress circle on a course outline" do
-        sign_in user
         post course_enrollment_path(course)
         post lesson_completion_path(lesson1)
         get course_path(course)
@@ -21,8 +22,8 @@ RSpec.describe "Courses", type: :request do
     end
 
     context "signed in but not enrolled" do
+      before { sign_in user }
       it "shows the enroll button instead of the ring" do
-        sign_in user
         get course_path(course)
         expect(response.body).to include(%(Enroll))
         expect(response.body).not_to include(%(stroke-dashoffset))
@@ -33,9 +34,7 @@ RSpec.describe "Courses", type: :request do
 
   context "#destroy" do
     context "signed in admin destroys a course" do
-      before do
-        sign_in admin
-      end
+      before { sign_in admin }
 
       it "destroys a course" do
         expect { delete course_path(course) }
@@ -83,16 +82,16 @@ RSpec.describe "Courses", type: :request do
       end
 
       context "for a signed in student" do
+        before { sign_in user }
         it "is not visible" do
-          sign_in user
           get course_path(unpublished_course)
           expect(response).to have_http_status(:not_found)
         end
       end
 
       context "for a signed in admin" do
+        before { sign_in admin }
         it "is visible" do
-          sign_in admin
           get course_path(unpublished_course)
           expect(response).to have_http_status(:ok)
         end
@@ -124,16 +123,16 @@ RSpec.describe "Courses", type: :request do
       end
 
       context "for a signed in student" do
+        before { sign_in user }
         it "is not visible" do
-          sign_in user
           get courses_path
           expect(response.body).not_to include("Unpublished")
         end
       end
 
       context "for an admin" do
+        before { sign_in admin }
         it "is visible" do
-          sign_in admin
           get courses_path
           expect(response.body).to include("Unpublished")
         end
@@ -142,8 +141,8 @@ RSpec.describe "Courses", type: :request do
 
     describe "new course link" do
       context "for a signed in admin" do
+        before { sign_in admin }
         it "shows a 'New course' link" do
-          sign_in admin
           get courses_path
           expect(response.body).to include("New course")
         end
