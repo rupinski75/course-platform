@@ -61,7 +61,6 @@ RSpec.describe "Lessons", type: :request do
 
     context "signed_in student tries to create a lesson " do
       before do
-        student = User.create!(email: "student@email", password: "password", role: :student)
         sign_in student
         post section_lessons_path(section), params: { lesson: { title: "student's lesson" } }
       end
