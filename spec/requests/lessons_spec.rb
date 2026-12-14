@@ -77,10 +77,11 @@ RSpec.describe "Lessons", type: :request do
     context "signed_in admin tries to create a lesson without a title" do
       before do
         sign_in admin
-        post section_lessons_path(section), params: { lesson: { title: "" } }
       end
 
       context "for the standalone form" do
+        before { post section_lessons_path(section), params: { lesson: { title: "" } } }
+
         it "prevents a lesson creation" do
           expect(Lesson.count).to eq(0)
         end
