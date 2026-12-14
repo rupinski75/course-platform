@@ -9,7 +9,8 @@ RSpec.describe "Lessons", type: :request do
   let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
 
-  context "#new" do
+
+  describe "#new" do
     context "signed_in admin gets a new lesson page" do
       it "returns a new lesson form" do
         sign_in admin
@@ -19,7 +20,7 @@ RSpec.describe "Lessons", type: :request do
     end
   end
 
-  context "#create" do
+  describe "#create" do
     context "signed_in admin creates a lesson on lessons/new" do
       it "creates a lesson and redirects to the fallback" do
         sign_in admin
@@ -123,7 +124,7 @@ RSpec.describe "Lessons", type: :request do
     end
   end
 
-  context "#destroy" do
+  describe "#destroy" do
     context "signed in admin destroys a lesson" do
       before do
         sign_in admin
