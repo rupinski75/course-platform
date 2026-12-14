@@ -12,8 +12,8 @@ RSpec.describe "Lessons", type: :request do
 
   describe "#new" do
     context "signed_in admin gets a new lesson page" do
+      before { sign_in admin }
       it "returns a new lesson form" do
-        sign_in admin
         get new_section_lesson_path(section)
         expect(response).to have_http_status(:ok)
       end
@@ -22,8 +22,8 @@ RSpec.describe "Lessons", type: :request do
 
   describe "#create" do
     context "signed_in admin creates a lesson on lessons/new" do
+      before { sign_in admin }
       it "creates a lesson and redirects to the fallback" do
-        sign_in admin
         post section_lessons_path(section), params: { lesson: { title: "standalone" } }
         expect(Lesson.count).to eq(1)
         expect(response).to redirect_to(Lesson.first)
@@ -185,16 +185,16 @@ RSpec.describe "Lessons", type: :request do
       end
 
       context "for a signed in student" do
+        before { sign_in student }
         it "is not visible" do
-          sign_in student
           get lesson_path(private_lesson)
           expect(response).to have_http_status(:not_found)
         end
       end
 
       context "for a signed in admin" do
+        before { sign_in admin }
         it "is visible" do
-          sign_in admin
           get lesson_path(private_lesson)
           expect(response).to have_http_status(:ok)
         end
