@@ -8,12 +8,6 @@ RSpec.describe "Lessons", type: :request do
   let(:student) { User.create!(email: "student@email", password: "password", role: :student) }
   let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
-  context "when an anonymous user opens the lesson of a published course" do
-    it "renders the page" do
-      get lesson_path(lesson)
-      expect(response).to have_http_status(:ok)
-    end
-  end
 
   context "#new" do
     context "signed_in admin gets a new lesson page" do
@@ -171,6 +165,13 @@ RSpec.describe "Lessons", type: :request do
     let(:private_course) { Course.create!(title: "Title", published: false) }
     let(:private_section) { private_course.sections.create!(title: "Title", position: 0) }
     let(:private_lesson) { private_section.lessons.create!(title: "Title") }
+
+    context "when the course is published" do
+      it "renders the page" do
+        get lesson_path(lesson)
+        expect(response).to have_http_status(:ok)
+      end
+    end
 
     context "when the course is not published" do
       context "for an anonymous user" do
