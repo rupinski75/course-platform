@@ -22,9 +22,9 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
     context "signed in admin creates a lesson on lessons/new" do
       before { sign_in admin }
       it "creates a lesson and redirects to the fallback" do
-        post section_lessons_path(section), params: { lesson: { title: "standalone" } }
-        expect(Lesson.count).to eq(1)
-        expect(response).to redirect_to(Lesson.first)
+        expect { post section_lessons_path(section), params: { lesson: { title: "standalone" } } }
+          .to change { Lesson.count }.from(0).to(1)
+        expect(response).to redirect_to(Lesson.find_by(title: "standalone"))
       end
     end
 
@@ -57,25 +57,22 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
       end
     end
 
-      before do
-        sign_in student
-        post section_lessons_path(section), params: { lesson: { title: "student's lesson" } }
-      end
     context "signed in student tries to create a lesson" do
+      before { sign_in student }
 
       it "prevents a lesson creation" do
-        expect(Lesson.count).to eq(0)
+        expect { post section_lessons_path(section), params: { lesson: { title: "student's lesson" } } }
+          .not_to change { Lesson.count }.from(0)
       end
 
       it "redirects to the root path" do
+        post section_lessons_path(section), params: { lesson: { title: "student's lesson" } }
         expect(response).to redirect_to(root_path)
       end
     end
 
-      before do
-        sign_in admin
-      end
     context "signed in admin tries to create a lesson without a title" do
+      before { sign_in admin }
 
       context "for the standalone form" do
         before { post section_lessons_path(section), params: { lesson: { title: "" } } }
