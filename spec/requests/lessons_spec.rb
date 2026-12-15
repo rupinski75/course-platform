@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Lessons", type: :request do
+RSpec.describe "Lessons", type: :request, aggregate_failures: true do
   let(:course)  { Course.create!(title: "Course title", published: true) }
   let(:section) { course.sections.create!(title: "Section title") }
   let(:lesson)  { section.lessons.create!(title: "Lesson") }
