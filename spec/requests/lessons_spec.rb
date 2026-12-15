@@ -8,10 +8,8 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
   let(:student) { User.create!(email: "student@email", password: "password", role: :student) }
   let(:lesson_completion) { LessonCompletion.create!(lesson: lesson, user: admin) }
 
-
-
   describe "#new" do
-    context "signed_in admin gets a new lesson page" do
+    context "signed in admin gets a new lesson page" do
       before { sign_in admin }
       it "returns a new lesson form" do
         get new_section_lesson_path(section)
@@ -21,7 +19,7 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
   end
 
   describe "#create" do
-    context "signed_in admin creates a lesson on lessons/new" do
+    context "signed in admin creates a lesson on lessons/new" do
       before { sign_in admin }
       it "creates a lesson and redirects to the fallback" do
         post section_lessons_path(section), params: { lesson: { title: "standalone" } }
@@ -30,7 +28,7 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
       end
     end
 
-    context "signed_in admin creates a lesson via inline section form" do
+    context "signed in admin creates a lesson via inline section form" do
       before do
         sign_in admin
         post section_lessons_path(section), params: { via: "inline", lesson: { title: "inline lesson" } },
@@ -59,11 +57,11 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
       end
     end
 
-    context "signed_in student tries to create a lesson " do
       before do
         sign_in student
         post section_lessons_path(section), params: { lesson: { title: "student's lesson" } }
       end
+    context "signed in student tries to create a lesson" do
 
       it "prevents a lesson creation" do
         expect(Lesson.count).to eq(0)
@@ -74,10 +72,10 @@ RSpec.describe "Lessons", type: :request, aggregate_failures: true do
       end
     end
 
-    context "signed_in admin tries to create a lesson without a title" do
       before do
         sign_in admin
       end
+    context "signed in admin tries to create a lesson without a title" do
 
       context "for the standalone form" do
         before { post section_lessons_path(section), params: { lesson: { title: "" } } }
