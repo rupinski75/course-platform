@@ -131,33 +131,21 @@ RSpec.describe "Lessons", type: :request do
       end
 
       it "destroys the lesson" do
-        expect(lesson).to be_present
-        expect(Lesson.count).to eq(1)
-        delete lesson_path(lesson)
-        expect(Lesson.count).to eq(0)
+        expect { delete lesson_path(lesson) }
+          .to change { Lesson.exists?(lesson.id) }.from(true).to(false)
       end
 
       it "destroys a lesson with completion present" do
-        expect(lesson).to be_present
-        expect(lesson_completion).to be_present
-        expect(LessonCompletion.count).to eq(1)
-        expect(Lesson.count).to eq(1)
-        delete lesson_path(lesson)
-        expect(LessonCompletion.count).to eq(0)
-        expect(Lesson.count).to eq(0)
+        expect { delete lesson_path(lesson) }
+          .to change { Lesson.exists?(lesson.id) }.from(true).to(false)
+          .and change { LessonCompletion.exists?(lesson_completion.id) }.from(true).to(false)
       end
 
       it "destroys a completed lesson during a section deletion" do
-        expect(lesson).to be_present
-        expect(section).to be_present
-        expect(lesson_completion).to be_present
-        expect(LessonCompletion.count).to eq(1)
-        expect(Section.count).to eq(1)
-        expect(Lesson.count).to eq(1)
-        delete section_path(section)
-        expect(Lesson.count).to eq(0)
-        expect(Section.count).to eq(0)
-        expect(LessonCompletion.count).to eq(0)
+        expect { delete section_path(section) }
+          .to change { Section.exists?(section.id) }.from(true).to(false)
+          .and change { Lesson.exists?(lesson.id) }.from(true).to(false)
+          .and change { LessonCompletion.exists?(lesson_completion.id) }.from(true).to(false)
       end
     end
   end
