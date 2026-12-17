@@ -9,7 +9,7 @@ RSpec.describe "Admin requests guard", type: :request do
   context "when a student makes a request to an authoring route" do
     before { sign_in student }
 
-    context "#create" do
+    describe "#create" do
       context "course" do
         before { post courses_path, params: { course: { title: "Course title" } } }
 
@@ -50,7 +50,7 @@ RSpec.describe "Admin requests guard", type: :request do
       end
     end
 
-    context "#update" do
+    describe "#update" do
       context "course" do
         before { patch course_path(course), params: { course: { title: "Course title updated" } } }
 
@@ -91,7 +91,7 @@ RSpec.describe "Admin requests guard", type: :request do
       end
     end
 
-    context "#destroy" do
+    describe "#destroy" do
       context "course" do
         before { delete course_path(course) }
 
