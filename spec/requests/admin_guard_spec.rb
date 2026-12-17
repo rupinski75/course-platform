@@ -10,7 +10,7 @@ RSpec.describe "Admin requests guard", type: :request do
     before { sign_in student }
 
     describe "#create" do
-      context "course" do
+      context "for a course" do
         before { post courses_path, params: { course: { title: "Course title" } } }
 
         it "does not create an object and redirects" do
@@ -23,7 +23,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "section" do
+      context "for a section" do
         before { post course_sections_path(course), params: { section: { title: "title", position: 0 } } }
 
         it "does not create a section" do
@@ -36,7 +36,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "lesson" do
+      context "for a lesson" do
         before { post section_lessons_path(section), params: { lesson: { title: "lesson" } } }
 
         it "does not create a lesson" do
@@ -51,7 +51,7 @@ RSpec.describe "Admin requests guard", type: :request do
     end
 
     describe "#update" do
-      context "course" do
+      context "for a course" do
         before { patch course_path(course), params: { course: { title: "Course title updated" } } }
 
         it "does not update the course" do
@@ -64,7 +64,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "section" do
+      context "for a section" do
         before { patch section_path(section), params: { section: { title: "title updated", position: 0 } } }
 
         it "does not update the section" do
@@ -77,7 +77,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "lesson" do
+      context "for a lesson" do
         before { patch lesson_path(lesson), params: { lesson: { title: "lesson updated" } } }
 
         it "does not update the lesson" do
@@ -92,7 +92,7 @@ RSpec.describe "Admin requests guard", type: :request do
     end
 
     describe "#destroy" do
-      context "course" do
+      context "for a course" do
         before { delete course_path(course) }
 
         it "does not delete the course" do
@@ -105,7 +105,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "section" do
+      context "for a section" do
         before { delete section_path(section) }
 
         it "does not delete the section" do
@@ -118,7 +118,7 @@ RSpec.describe "Admin requests guard", type: :request do
         end
       end
 
-      context "lesson" do
+      context "for a lesson" do
         before { delete lesson_path(lesson) }
 
         it "does not delete the lesson" do
