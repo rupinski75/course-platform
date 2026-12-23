@@ -16,7 +16,7 @@ RSpec.describe "Admin requests guard", type: :request, aggregate_failures: true 
             .not_to change { Course.count }.from(0)
         end
 
-        it "redirects to root path" do
+        it "redirects to the root path" do
           post courses_path, params: { course: { title: "Course title" } }
           expect(response).to redirect_to(root_path)
         end
@@ -54,7 +54,7 @@ RSpec.describe "Admin requests guard", type: :request, aggregate_failures: true 
             .not_to change { course.reload.title }.from("title")
         end
 
-        it "redirects to root path" do
+        it "redirects to the root path" do
           patch course_path(course), params: { course: { title: "Course title updated" } }
           expect(response).to redirect_to(root_path)
         end
@@ -92,11 +92,11 @@ RSpec.describe "Admin requests guard", type: :request, aggregate_failures: true 
             .not_to change { Course.exists?(course.id) }.from(true)
         end
 
-        it "redirects to root path" do
+        it "redirects to the root path" do
           delete course_path(course)
           expect(response).to redirect_to(root_path)
         end
-    end
+      end
 
       context "for a section" do
         it "does not delete the section" do
