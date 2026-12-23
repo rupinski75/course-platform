@@ -124,10 +124,10 @@ RSpec.describe "Admin requests guard", type: :request, aggregate_failures: true 
     end
   end
 
-  context "not logged in user making POST request to an authoring route" do
-    it "does not create an object and redirects" do
-      post courses_path, params: { course: { title: "Course title" } }
-      expect(Course.count).to eq(0)
+  context "when an anonymous user makes a POST request to an authoring route" do
+    it "does not create a course and redirects to the root path" do
+      expect { post courses_path, params: { course: { title: "Course title" } } }
+        .not_to change { Course.count }.from(0)
       expect(response).to redirect_to(root_path)
     end
 
