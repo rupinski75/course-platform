@@ -18,7 +18,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to root path" do
           post courses_path, params: { course: { title: "Course title" } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -31,7 +30,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           post course_sections_path(course), params: { section: { title: "title", position: 0 } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -44,7 +42,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           post section_lessons_path(section), params: { lesson: { title: "lesson" } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -59,7 +56,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to root path" do
           patch course_path(course), params: { course: { title: "Course title updated" } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -72,7 +68,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           patch section_path(section), params: { section: { title: "title updated", position: 0 } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -85,7 +80,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           patch lesson_path(lesson), params: { lesson: { title: "lesson updated" } }
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -100,10 +94,9 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to root path" do
           delete course_path(course)
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
-      end
+    end
 
       context "for a section" do
         it "does not delete the section" do
@@ -113,7 +106,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           delete section_path(section)
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
@@ -126,7 +118,6 @@ RSpec.describe "Admin requests guard", type: :request do
 
         it "redirects to the root path" do
           delete lesson_path(lesson)
-          expect(response).to have_http_status(:redirect)
           expect(response).to redirect_to(root_path)
         end
       end
