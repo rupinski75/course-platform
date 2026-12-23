@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe "Admin requests guard", type: :request do
+RSpec.describe "Admin requests guard", type: :request, aggregate_failures: true do
   let(:student) { User.create!(email: "student@student.com", password: "password") }
   let(:course) { Course.create!(title: "title") }
   let(:section) { course.sections.create!(title: "title", position: 0) }
