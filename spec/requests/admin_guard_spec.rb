@@ -128,7 +128,12 @@ RSpec.describe "Admin requests guard", type: :request do
     it "does not create an object and redirects" do
       post courses_path, params: { course: { title: "Course title" } }
       expect(Course.count).to eq(0)
-      expect(response).to have_http_status(:redirect)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "shows a flash with an alert" do
+      post courses_path, params: { course: { title: "Course title" } }
+      expect(flash[:alert]).to eq("You need to be an admin to do that")
     end
   end
 end
